@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Buddy Settings</title>
+  <style>
+    :root { --bg:#0e1016; --surface:#171a23; --surface-2:#1f2330; --border:#2a2f3e; --text:#e8eaf2; --muted:#9aa1b5; --accent:#7c5cff; --accent-2:#22d3ee; --ok:#34d399; --bad:#f87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    .wrap { max-width:720px; margin:0 auto; padding:32px 20px 60px; }
+    header { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+    header img { width:48px; height:48px; }
+    h1 { margin:0; font-size:24px; }
+    header p { margin:0; color:var(--muted); }
+    section { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:16px; }
+    h2 { margin:0 0 14px; font-size:16px; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--border); }
+    .row:last-child { border-bottom:none; }
+    .row label { font-weight:600; }
+    .row small { display:block; color:var(--muted); font-weight:400; }
+    select, input[type="text"], input[type="url"] { background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font:inherit; }
+    select { min-width:220px; max-width:320px; }
+    .row input[type="text"] { width:220px; }
+    .hidden { display:none !important; }
+    select:focus, input:focus { outline:none; border-color:var(--accent); }
+    input[type="range"] { width:180px; accent-color:var(--accent); }
+    .switch { position:relative; width:46px; height:26px; flex:none; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; inset:0; background:var(--surface-2); border:1px solid var(--border); border-radius:26px; cursor:pointer; transition:.2s; }
+    .slider::before { content:""; position:absolute; width:20px; height:20px; left:2px; top:2px; background:var(--muted); border-radius:50%; transition:.2s; }
+    .switch input:checked + .slider { background:var(--accent); border-color:var(--accent); }
+    .switch input:checked + .slider::before { transform:translateX(20px); background:#fff; }
+    .switch input:focus-visible + .slider { outline:2px solid var(--accent-2); outline-offset:2px; }
+    button { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
+    button.secondary { background:var(--surface-2); border:1px solid var(--border); color:var(--text); font-weight:500; }
+    button.danger { background:transparent; border:1px solid var(--border); color:var(--bad); padding:4px 10px; }
+    button:hover { filter:brightness(1.1); }
+    .custom-form { display:grid; grid-template-columns:1fr 1.6fr auto; gap:8px; margin-top:10px; }
+    .custom-list { list-style:none; margin:0; padding:0; }
+    .custom-list li { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+    .custom-list .phrase { font-weight:600; }
+    .custom-list .url { color:var(--muted); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .muted { color:var(--muted); font-size:13px; }
+    .error { color:var(--bad); font-size:13px; min-height:18px; margin-top:6px; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--ok); color:#06281c; font-weight:700; padding:8px 18px; border-radius:999px; transition:transform .25s; }
+    #toast.show { transform:translateX(-50%) translateY(0); }
+    @media (max-width:560px) { .row { flex-direction:column; align-items:flex-start; } .custom-form { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="icons/icon48.png" alt="">
+      <div>
+        <h1>Voice Buddy Settings</h1>
+        <p>Changes save automatically.</p>
+      </div>
+    </header>
+
+    <section>
+      <h2>Assistant</h2>
+      <div class="row">
+        <label for="assistantName">Assistant name<small>Also the wake word: “hey &lt;name&gt;”. Pick a clear, two-syllable word for best results.</small></label>
+        <input type="text" id="assistantName" maxlength="20" placeholder="Buddy">
+      </div>
+      <div class="row">
+        <label for="userTitle">What should it call you?<small>For example “sir”, “boss” or your first name. Leave empty for nothing.</small></label>
+        <input type="text" id="userTitle" maxlength="30" placeholder="e.g. sir">
+      </div>
+      <div class="row">
+        <label for="personality">Personality<small>Witty greetings, varied confirmations and small talk.</small></label>
+        <span class="switch"><input type="checkbox" id="personality"><span class="slider"></span></span>
+      </div>
+      <div class="row">
+        <label for="sounds">Activation sounds<small>Soft beeps when the mic turns on, off, or hears its name.</small></label>
+        <span class="switch"><input type="checkbox" id="sounds"><span class="slider"></span></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Brain (answering questions)</h2>
+      <div class="row">
+        <label for="aiBrain">On-device AI<small>Uses Chrome's built-in Gemini Nano: free, private, runs on your computer. It needs Chrome 138+ and a capable PC (about 22 GB free disk space, plus a GPU with more than 4 GB of VRAM or 16 GB RAM).</small></label>
+        <span class="switch"><input type="checkbox" id="aiBrain"><span class="slider"></span></span>
+      </div>
+      <div class="row">
+        <span id="aiStatus" class="muted">Checking…</span>
+        <button id="aiSetupBtn" class="secondary hidden" type="button">⬇ Download AI model</button>
+      </div>
+      <div class="row">
+        <label for="wikiAnswers">Wikipedia answers<small>If on-device AI isn't available, answer “who is…” / “what is…” from Wikipedia (free, no key). The question topic is sent to wikipedia.org.</small></label>
+        <span class="switch"><input type="checkbox" id="wikiAnswers"><span class="slider"></span></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Listening</h2>
+      <div class="row">
+        <label for="lang">Language<small>The language you speak your commands in.</small></label>
+        <select id="lang">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="hi-IN">हिन्दी Hindi (India)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="wakeWord">Wake word mode (always-on assistant)<small>Only act on phrases that start with “hey &lt;name&gt;”. After each reply you can ask a follow-up without it for 10 seconds.</small></label>
+        <span class="switch"><input type="checkbox" id="wakeWord"><span class="slider"></span></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Replies</h2>
+      <div class="row">
+        <label for="speakReplies">Spoken replies<small>Say confirmations out loud (“Opening YouTube”).</small></label>
+        <span class="switch"><input type="checkbox" id="speakReplies"><span class="slider"></span></span>
+      </div>
+      <div class="row">
+        <label for="voiceName">Reply voice<small>Voices come from your computer and Chrome.</small></label>
+        <select id="voiceName"><option value="">Automatic (match language)</option></select>
+      </div>
+      <div class="row">
+        <label for="rate">Speech speed <span id="rateValue">1.0×</span><small>How fast Buddy talks.</small></label>
+        <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+      </div>
+      <div class="row">
+        <label for="pitch">Voice pitch <span id="pitchValue">1.0</span><small>Lower sounds deeper and calmer.</small></label>
+        <input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="1">
+      </div>
+      <div class="row">
+        <label>AI butler voice<small>One click: picks the best British male voice on this computer, a little slower and deeper.</small></label>
+        <button id="butlerVoiceBtn" class="secondary" type="button">🎩 Use AI butler voice</button>
+      </div>
+      <div class="row">
+        <span id="voiceNote" class="muted">Hear how it sounds.</span>
+        <button id="testVoiceBtn" class="secondary" type="button">▶ Test voice</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Custom commands</h2>
+      <p class="muted">Make your own shortcuts. Say the phrase (or “open” + the phrase) to open the link.</p>
+      <ul id="customList" class="custom-list"></ul>
+      <form id="customForm" class="custom-form" autocomplete="off">
+        <input type="text" id="customPhrase" placeholder="Phrase, e.g. my mail" aria-label="Phrase">
+        <input type="text" id="customUrl" placeholder="URL, e.g. https://mail.google.com" aria-label="URL">
+        <button type="submit">Add</button>
+      </form>
+      <div id="customError" class="error" role="alert"></div>
+    </section>
+
+    <section>
+      <h2>Microphone &amp; shortcut</h2>
+      <div class="actions">
+        <button id="micSetupBtn" class="secondary" type="button">🎤 Microphone setup</button>
+        <button id="shortcutBtn" class="secondary" type="button">⌨ Change keyboard shortcut</button>
+      </div>
+      <p class="muted">Default shortcut: Ctrl+Shift+Space (Cmd+Shift+Space on Mac). It opens Voice Buddy and turns listening on or off.</p>
+    </section>
+  </div>
+  <div id="toast" role="status">Saved</div>
+  <script src="brain.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
